@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17T23:19:29Z",
+  "generated_at": "2026-12-17T23:29:27Z",
   "viewer_file": "news_viewer.db.gz",
-  "viewer_bytes": 71377458,
+  "viewer_bytes": 71438198,
   "total_news": 1535407,
   "recent_days": 7,
   "chunks": [
