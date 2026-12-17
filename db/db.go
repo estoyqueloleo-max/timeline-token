@@ -3,11 +3,15 @@ package db
 import (
 	"compress/gzip"
 	"database/sql"
+	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
+	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -251,4 +255,170 @@ func CosineSimilarity(a, b []float32) float32 {
 		return 0
 	}
 	return dotProduct / (float32(math.Sqrt(float64(normA))) * float32(math.Sqrt(float64(normB))))
+}
+
+// ChunkEntry describes a monthly news chunk in data/manifest.json.
+type ChunkEntry struct {
+	Month     string `json:"month"`
+	File      string `json:"file"`
+	Count     int    `json:"count"`
+	SizeBytes int64  `json:"size_bytes"`
+}
+
+// SplitManifest describes the lightweight viewer DB and monthly historical chunks.
+type SplitManifest struct {
+	GeneratedAt string       `json:"generated_at"`
+	ViewerFile  string       `json:"viewer_file"`
+	ViewerBytes int64        `json:"viewer_bytes"`
+	TotalNews   int          `json:"total_news"`
+	RecentDays  int          `json:"recent_days"`
+	Chunks      []ChunkEntry `json:"chunks"`
+}
+
+// ExportViewerAndChunks exports a lightweight news_viewer.db.gz for instant WASM loading
+// plus monthly news_YYYY-MM.db.gz chunks and data/manifest.json for incremental loading.
+func ExportViewerAndChunks(srcDB *sql.DB, viewerGzPath, chunksDir string, recentDays int) (*SplitManifest, error) {
+	if srcDB == nil {
+		return nil, fmt.Errorf("source DB is nil")
+	}
+	if recentDays <= 0 {
+		recentDays = 7
+	}
+	_, _ = srcDB.Exec("PRAGMA wal_checkpoint(TRUNCATE)")
+
+	if err := os.MkdirAll(chunksDir, 0755); err != nil {
+		return nil, err
+	}
+
+	// 1. Build lightweight viewer DB
+	tmpViewer := viewerGzPath + ".tmp.db"
+	_ = os.Remove(tmpViewer)
+	defer os.Remove(tmpViewer)
+
+	escapePath := func(p string) string {
+		return strings.ReplaceAll(p, "'", "''")
+	}
+
+	if _, err := srcDB.Exec(fmt.Sprintf("ATTACH DATABASE '%s' AS viewer_db", escapePath(tmpViewer))); err != nil {
+		return nil, fmt.Errorf("attach viewer_db: %w", err)
+	}
+
+	// Copy small/aggregated tables completely
+	copyTables := []string{"portals", "daily_concepts", "daily_runs", "concept_relations", "gliner_relations", "youtube_videos"}
+	for _, tbl := range copyTables {
+		var exists int
+		_ = srcDB.QueryRow("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", tbl).Scan(&exists)
+		if exists == 0 {
+			continue
+		}
+		_, _ = srcDB.Exec(fmt.Sprintf("CREATE TABLE viewer_db.%s AS SELECT * FROM main.%s", tbl, tbl))
+	}
+
+	// Copy only recentDays of news into viewer_db
+	cutoff := fmt.Sprintf("-%d days", recentDays)
+	_, err := srcDB.Exec(fmt.Sprintf(`
+		CREATE TABLE viewer_db.news AS
+		SELECT * FROM main.news
+		WHERE COALESCE(published_date, created_at) >= datetime('now', '%s')
+	`, cutoff))
+	if err != nil {
+		_, _ = srcDB.Exec("DETACH DATABASE viewer_db")
+		return nil, fmt.Errorf("export recent news: %w", err)
+	}
+	_, _ = srcDB.Exec("DETACH DATABASE viewer_db")
+
+	_, viewerGzSize, err := CompressDBSnapshot(tmpViewer, viewerGzPath)
+	if err != nil {
+		return nil, fmt.Errorf("compress viewer_db: %w", err)
+	}
+
+	// 2. Export monthly chunks for incremental loading
+	var totalNews int
+	_ = srcDB.QueryRow("SELECT COUNT(*) FROM news").Scan(&totalNews)
+
+	rows, err := srcDB.Query(`
+		SELECT strftime('%Y-W%W', COALESCE(published_date, created_at)) AS w, COUNT(*)
+		FROM news
+		WHERE COALESCE(published_date, created_at) IS NOT NULL
+		  AND length(COALESCE(published_date, created_at)) >= 10
+		GROUP BY w
+		ORDER BY w DESC
+	`)
+	if err != nil {
+		return nil, fmt.Errorf("query weeks: %w", err)
+	}
+	type weekCount struct {
+		week  string
+		count int
+	}
+	var weeks []weekCount
+	for rows.Next() {
+		var wc weekCount
+		if err := rows.Scan(&wc.week, &wc.count); err == nil && len(wc.week) >= 7 {
+			weeks = append(weeks, wc)
+		}
+	}
+	rows.Close()
+
+	yr, wk := time.Now().ISOWeek()
+	currentWeek := fmt.Sprintf("%04d-W%02d", yr, wk)
+	var chunks []ChunkEntry
+	for _, wc := range weeks {
+		fileName := fmt.Sprintf("news_%s.db.gz", wc.week)
+		gzPath := filepath.Join(chunksDir, fileName)
+		info, statErr := os.Stat(gzPath)
+
+		// Rebuild if it's the current week or if the chunk file doesn't exist yet
+		if statErr != nil || wc.week == currentWeek {
+			tmpChunk := gzPath + ".tmp.db"
+			_ = os.Remove(tmpChunk)
+			if _, err := srcDB.Exec(fmt.Sprintf("ATTACH DATABASE '%s' AS chunk_db", escapePath(tmpChunk))); err != nil {
+				_ = os.Remove(tmpChunk)
+				continue
+			}
+			_, cErr := srcDB.Exec(fmt.Sprintf(`
+				CREATE TABLE chunk_db.news AS
+				SELECT * FROM main.news
+				WHERE strftime('%%Y-W%%W', COALESCE(published_date, created_at)) = '%s'
+			`, escapePath(wc.week)))
+			_, _ = srcDB.Exec("DETACH DATABASE chunk_db")
+			if cErr == nil {
+				_, gzSize, compErr := CompressDBSnapshot(tmpChunk, gzPath)
+				_ = os.Remove(tmpChunk)
+				if compErr == nil {
+					chunks = append(chunks, ChunkEntry{
+						Month:     wc.week,
+						File:      filepath.ToSlash(filepath.Join("data", fileName)),
+						Count:     wc.count,
+						SizeBytes: gzSize,
+					})
+				}
+			} else {
+				_ = os.Remove(tmpChunk)
+			}
+		} else {
+			chunks = append(chunks, ChunkEntry{
+				Month:     wc.week,
+				File:      filepath.ToSlash(filepath.Join("data", fileName)),
+				Count:     wc.count,
+				SizeBytes: info.Size(),
+			})
+		}
+	}
+
+	manifest := &SplitManifest{
+		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
+		ViewerFile:  filepath.Base(viewerGzPath),
+		ViewerBytes: viewerGzSize,
+		TotalNews:   totalNews,
+		RecentDays:  recentDays,
+		Chunks:      chunks,
+	}
+
+	manifestBytes, err := json.MarshalIndent(manifest, "", "  ")
+	if err == nil {
+		_ = os.WriteFile(filepath.Join(chunksDir, "manifest.json"), manifestBytes, 0644)
+	}
+
+	return manifest, nil
 }

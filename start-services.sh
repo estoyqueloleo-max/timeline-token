@@ -267,12 +267,12 @@ sync_db_git() {
     fi
 
     local changed
-    changed=$(git -C "${SCRIPT_DIR}" status --porcelain -- news_central.db.gz semantic_map.html 2>/dev/null || true)
+    changed=$(git -C "${SCRIPT_DIR}" status --porcelain -- news_viewer.db.gz semantic_map.html data/ 2>/dev/null || true)
     if [ -n "${changed}" ]; then
         echo "[$(date '+%Y-%m-%d %H:%M:%S')] Detectados cambios en snapshot DB/visor. Preparando commit..."
-        git -C "${SCRIPT_DIR}" add -- news_central.db.gz semantic_map.html
+        git -C "${SCRIPT_DIR}" add -- news_viewer.db.gz semantic_map.html data/
 
-        if ! git -C "${SCRIPT_DIR}" diff --cached --quiet -- news_central.db.gz semantic_map.html; then
+        if ! git -C "${SCRIPT_DIR}" diff --cached --quiet -- news_viewer.db.gz semantic_map.html data/; then
             local summary=""
             if [ -f "${SCRIPT_DIR}/news_central.db" ] && command -v python3 >/dev/null 2>&1; then
                 summary=$(python3 -c '
@@ -293,7 +293,7 @@ except Exception:
                 commit_msg="${commit_msg} ${summary}"
             fi
 
-            git -C "${SCRIPT_DIR}" commit --only -m "${commit_msg}" -- news_central.db.gz semantic_map.html
+            git -C "${SCRIPT_DIR}" commit --only -m "${commit_msg}" -- news_viewer.db.gz semantic_map.html data/
             echo "[$(date '+%Y-%m-%d %H:%M:%S')] ✓ Commit creado: ${commit_msg}"
         fi
     fi

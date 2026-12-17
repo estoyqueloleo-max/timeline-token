@@ -631,7 +631,7 @@ func GenerateVisualization() {
 
     async function initStaticSQLite(customBytes, sourceLabel) {
         const banner = document.getElementById('job-banner');
-        const label = sourceLabel || 'news_central.db.gz';
+        const label = sourceLabel || 'news_viewer.db.gz';
         banner.style.display = 'block';
         banner.innerText = '⏳ Descargando y descomprimiendo ' + label + ' en el navegador (SQLite WASM)...';
 
@@ -643,19 +643,24 @@ func GenerateVisualization() {
         const SQL = await initSqlJs({
             locateFile: file => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/' + file
         });
+        state.SQL = SQL;
 
         let rawBuf;
         let actualName = label;
         if (customBytes) {
             rawBuf = customBytes;
         } else {
-            let res = await fetch('news_central.db.gz');
+            let res = await fetch('news_viewer.db.gz');
+            if (!res.ok) {
+                actualName = 'news_central.db.gz';
+                res = await fetch('news_central.db.gz');
+            }
             if (!res.ok) {
                 actualName = 'news_central.db';
                 res = await fetch('news_central.db');
             }
             if (!res.ok) {
-                throw new Error('No se pudo descargar news_central.db.gz ni news_central.db (HTTP ' + res.status + ')');
+                throw new Error('No se pudo descargar news_viewer.db.gz ni news_central.db.gz (HTTP ' + res.status + ')');
             }
             rawBuf = await res.arrayBuffer();
         }
@@ -668,11 +673,55 @@ func GenerateVisualization() {
         }
         state.sqlDB = new SQL.Database(dbBytes);
         state.staticMode = true;
+        state.loadedChunks = state.loadedChunks || {};
 
         const compMB = (compressedBytes / (1024 * 1024)).toFixed(2);
         const rawMB = (dbBytes.byteLength / (1024 * 1024)).toFixed(2);
-        state.wasmBannerText = '📦 Modo Visor Estático (SQLite WASM): ' + actualName + ' descomprimido en navegador (' + compMB + ' MB → ' + rawMB + ' MB)';
+        state.wasmBannerText = '📦 Modo Visor Estático (SQLite WASM): ' + actualName + ' (' + compMB + ' MB → ' + rawMB + ' MB)';
+
+        // Cargar manifest de chunks mensuales si existe
+        try {
+            const mRes = await fetch('data/manifest.json');
+            if (mRes.ok) {
+                state.manifest = await mRes.json();
+                const chunks = (state.manifest && state.manifest.chunks) ? state.manifest.chunks : [];
+                if (chunks.length > 0) {
+                    state.wasmBannerText += ' · ' + chunks.length + ' chunks mensuales disponibles';
+                }
+            }
+        } catch (_) {}
+
         syncModeUI();
+    }
+
+    async function loadMonthlyChunk(chunkFile, month) {
+        if (!state.sqlDB || !state.SQL) return;
+        if (state.loadedChunks && state.loadedChunks[month]) return;
+        const banner = document.getElementById('job-banner');
+        banner.style.display = 'block';
+        banner.innerText = '⏳ Cargando chunk histórico ' + month + ' (' + chunkFile + ')...';
+        const res = await fetch(chunkFile);
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' al cargar ' + chunkFile);
+        const rawBuf = await res.arrayBuffer();
+        const dbBytes = await decompressGzipIfNeeded(rawBuf, chunkFile);
+        const chunkDB = new state.SQL.Database(dbBytes);
+        try {
+            const rows = chunkDB.exec("SELECT id, portal_id, title, summary, url, news_hash, published_date, media_type, language, region, created_at FROM news");
+            if (rows && rows.length > 0 && rows[0].values.length > 0) {
+                const stmt = state.sqlDB.prepare("INSERT OR IGNORE INTO news (id, portal_id, title, summary, url, news_hash, published_date, media_type, language, region, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                state.sqlDB.run("BEGIN TRANSACTION");
+                for (const v of rows[0].values) {
+                    stmt.run(v);
+                }
+                state.sqlDB.run("COMMIT");
+                stmt.free();
+            }
+            state.loadedChunks[month] = true;
+            state.wasmBannerText += ' + [' + month + ']';
+            syncModeUI();
+        } finally {
+            chunkDB.close();
+        }
     }
 
     async function toggleStaticMode() {
@@ -1450,11 +1499,12 @@ func GenerateVisualization() {
 		fmt.Println("Generated Aggregated Dashboard -> semantic_map.html (run '--serve' on :8085).")
 	}
 
-	if _, statErr := os.Stat("news_central.db"); statErr == nil {
-		if rawSize, gzSize, cErr := db.CompressDBSnapshot("news_central.db", "news_central.db.gz"); cErr != nil {
-			fmt.Printf("Warning compressing DB snapshot: %v\n", cErr)
+	if db.DB != nil {
+		if manifest, err := db.ExportViewerAndChunks(db.DB, "news_viewer.db.gz", "data", 7); err != nil {
+			fmt.Printf("Warning exporting viewer & chunks: %v\n", err)
 		} else {
-			fmt.Printf("Compressed DB snapshot -> news_central.db.gz (%.2f MB -> %.2f MB)\n", float64(rawSize)/(1024*1024), float64(gzSize)/(1024*1024))
+			fmt.Printf("Exported lightweight viewer -> news_viewer.db.gz (%.2f MB) + %d monthly chunks in data/\n",
+				float64(manifest.ViewerBytes)/(1024*1024), len(manifest.Chunks))
 		}
 	}
 }
