@@ -304,7 +304,7 @@ func ExportViewerAndChunks(srcDB *sql.DB, viewerGzPath, chunksDir string, recent
 	}
 
 	// Copy small/aggregated tables completely
-	copyTables := []string{"portals", "daily_concepts", "daily_runs", "concept_relations", "gliner_relations", "youtube_videos"}
+	copyTables := []string{"portals", "daily_concepts", "daily_runs", "news_relations", "concept_relations", "gliner_relations", "youtube_concept_videos", "youtube_videos"}
 	for _, tbl := range copyTables {
 		var exists int
 		_ = srcDB.QueryRow("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", tbl).Scan(&exists)
