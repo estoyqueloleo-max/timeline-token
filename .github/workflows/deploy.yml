@@ -20,10 +20,15 @@ jobs:
       - name: Prepare Public Dir
         run: |
           mkdir -p public
-          if [ -f news_central.db.gz ]; then
+          if [ -f news_viewer.db.gz ]; then
+            cp news_viewer.db.gz public/
+          elif [ -f news_central.db.gz ]; then
             cp news_central.db.gz public/
           elif [ -f news_central.db ]; then
             gzip -9 -c news_central.db > public/news_central.db.gz
+          fi
+          if [ -d data ]; then
+            cp -r data public/
           fi
           cp semantic_map.html public/index.html
           cp semantic_map.html public/
