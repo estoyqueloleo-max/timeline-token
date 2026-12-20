@@ -1,74 +1,74 @@
 {
-  "generated_at": "2026-12-19T08:07:44Z",
+  "generated_at": "2026-12-20T10:02:58Z",
   "viewer_file": "news_viewer.db.gz",
-  "viewer_bytes": 69257481,
-  "total_news": 1631103,
+  "viewer_bytes": 69893459,
+  "total_news": 1693791,
   "recent_days": 7,
   "chunks": [
     {
       "month": "2026-W50",
       "file": "data/news_2026-W50.db.gz",
-      "count": 217444,
+      "count": 263200,
       "size_bytes": 19073618
     },
     {
       "month": "2026-W49",
       "file": "data/news_2026-W49.db.gz",
-      "count": 255969,
+      "count": 255997,
       "size_bytes": 31491412
     },
     {
       "month": "2026-W48",
       "file": "data/news_2026-W48.db.gz",
-      "count": 247065,
+      "count": 247072,
       "size_bytes": 30381267
     },
     {
       "month": "2026-W47",
       "file": "data/news_2026-W47.db.gz",
-      "count": 232671,
+      "count": 232675,
       "size_bytes": 28618524
     },
     {
       "month": "2026-W46",
       "file": "data/news_2026-W46.db.gz",
-      "count": 138904,
+      "count": 138909,
       "size_bytes": 16567893
     },
     {
       "month": "2026-W45",
       "file": "data/news_2026-W45.db.gz",
-      "count": 61848,
+      "count": 61850,
       "size_bytes": 6592816
     },
     {
       "month": "2026-W44",
       "file": "data/news_2026-W44.db.gz",
-      "count": 250,
+      "count": 252,
       "size_bytes": 30519
     },
     {
       "month": "2026-W43",
       "file": "data/news_2026-W43.db.gz",
-      "count": 91,
+      "count": 93,
       "size_bytes": 13827
     },
     {
       "month": "2026-W42",
       "file": "data/news_2026-W42.db.gz",
-      "count": 93,
+      "count": 95,
       "size_bytes": 13775
     },
     {
       "month": "2026-W41",
       "file": "data/news_2026-W41.db.gz",
-      "count": 66,
+      "count": 67,
       "size_bytes": 11005
     },
     {
       "month": "2026-W40",
       "file": "data/news_2026-W40.db.gz",
-      "count": 62,
+      "count": 90,
       "size_bytes": 11443
     },
     {
@@ -80,13 +80,13 @@
     {
       "month": "2026-W38",
       "file": "data/news_2026-W38.db.gz",
-      "count": 56,
+      "count": 57,
       "size_bytes": 8723
     },
     {
       "month": "2026-W37",
       "file": "data/news_2026-W37.db.gz",
-      "count": 43,
+      "count": 44,
       "size_bytes": 7104
     },
     {
@@ -98,7 +98,7 @@
     {
       "month": "2026-W35",
       "file": "data/news_2026-W35.db.gz",
-      "count": 73,
+      "count": 74,
       "size_bytes": 6537
     },
     {
@@ -134,7 +134,7 @@
     {
       "month": "2026-W29",
       "file": "data/news_2026-W29.db.gz",
-      "count": 101,
+      "count": 107,
       "size_bytes": 8835
     },
     {
@@ -146,31 +146,31 @@
     {
       "month": "2026-W27",
       "file": "data/news_2026-W27.db.gz",
-      "count": 82,
+      "count": 83,
       "size_bytes": 6650
     },
     {
       "month": "2026-W26",
       "file": "data/news_2026-W26.db.gz",
-      "count": 19,
+      "count": 21,
       "size_bytes": 3360
     },
     {
       "month": "2026-W25",
       "file": "data/news_2026-W25.db.gz",
-      "count": 37,
+      "count": 44,
       "size_bytes": 5145
     },
     {
       "month": "2026-W24",
       "file": "data/news_2026-W24.db.gz",
-      "count": 42,
+      "count": 85,
       "size_bytes": 5244
     },
     {
       "month": "2026-W23",
       "file": "data/news_2026-W23.db.gz",
-      "count": 12,
+      "count": 13,
       "size_bytes": 2028
     },
     {
@@ -206,7 +206,7 @@
     {
       "month": "2026-W17",
       "file": "data/news_2026-W17.db.gz",
-      "count": 69,
+      "count": 70,
       "size_bytes": 5679
     },
     {
@@ -218,7 +218,7 @@
     {
       "month": "2026-W15",
       "file": "data/news_2026-W15.db.gz",
-      "count": 12,
+      "count": 13,
       "size_bytes": 2954
     },
     {
@@ -254,13 +254,13 @@
     {
       "month": "2026-W09",
       "file": "data/news_2026-W09.db.gz",
-      "count": 10,
+      "count": 11,
       "size_bytes": 1796
     },
     {
       "month": "2026-W08",
       "file": "data/news_2026-W08.db.gz",
-      "count": 58,
+      "count": 59,
       "size_bytes": 6216
     },
     {
@@ -272,7 +272,7 @@
     {
       "month": "2026-W06",
       "file": "data/news_2026-W06.db.gz",
-      "count": 5,
+      "count": 6,
       "size_bytes": 1058
     },
     {
@@ -344,7 +344,7 @@
     {
       "month": "2025-W46",
       "file": "data/news_2025-W46.db.gz",
-      "count": 17,
+      "count": 18,
       "size_bytes": 2334
     },
     {
@@ -386,7 +386,7 @@
     {
       "month": "2025-W39",
       "file": "data/news_2025-W39.db.gz",
-      "count": 53,
+      "count": 54,
       "size_bytes": 4389
     },
     {
@@ -398,7 +398,7 @@
     {
       "month": "2025-W37",
       "file": "data/news_2025-W37.db.gz",
-      "count": 10,
+      "count": 11,
       "size_bytes": 2050
     },
     {
@@ -410,19 +410,19 @@
     {
       "month": "2025-W35",
       "file": "data/news_2025-W35.db.gz",
-      "count": 3,
+      "count": 4,
       "size_bytes": 601
     },
     {
       "month": "2025-W34",
       "file": "data/news_2025-W34.db.gz",
-      "count": 27,
+      "count": 29,
       "size_bytes": 1943
     },
     {
       "month": "2025-W33",
       "file": "data/news_2025-W33.db.gz",
-      "count": 7,
+      "count": 26,
       "size_bytes": 1364
     },
     {
@@ -506,7 +506,7 @@
     {
       "month": "2025-W19",
       "file": "data/news_2025-W19.db.gz",
-      "count": 7,
+      "count": 8,
       "size_bytes": 1583
     },
     {
@@ -548,7 +548,7 @@
     {
       "month": "2025-W12",
       "file": "data/news_2025-W12.db.gz",
-      "count": 4,
+      "count": 6,
       "size_bytes": 1074
     },
     {
@@ -566,7 +566,7 @@
     {
       "month": "2025-W09",
       "file": "data/news_2025-W09.db.gz",
-      "count": 1,
+      "count": 2,
       "size_bytes": 447
     },
     {
@@ -602,7 +602,7 @@
     {
       "month": "2025-W03",
       "file": "data/news_2025-W03.db.gz",
-      "count": 61,
+      "count": 62,
       "size_bytes": 5347
     },
     {
@@ -656,7 +656,7 @@
     {
       "month": "2024-W47",
       "file": "data/news_2024-W47.db.gz",
-      "count": 5,
+      "count": 6,
       "size_bytes": 745
     },
     {
@@ -806,7 +806,7 @@
     {
       "month": "2024-W21",
       "file": "data/news_2024-W21.db.gz",
-      "count": 4,
+      "count": 5,
       "size_bytes": 816
     },
     {
@@ -1458,10 +1458,22 @@
       "size_bytes": 811
     },
     {
+      "month": "2020-W41",
+      "file": "data/news_2020-W41.db.gz",
+      "count": 1,
+      "size_bytes": 591
+    },
+    {
       "month": "2020-W36",
       "file": "data/news_2020-W36.db.gz",
       "count": 1,
       "size_bytes": 505
+    },
+    {
+      "month": "2020-W35",
+      "file": "data/news_2020-W35.db.gz",
+      "count": 1,
+      "size_bytes": 657
     },
     {
       "month": "2020-W34",
@@ -1740,6 +1752,12 @@
       "size_bytes": 500
     },
     {
+      "month": "2015-W51",
+      "file": "data/news_2015-W51.db.gz",
+      "count": 50,
+      "size_bytes": 3908
+    },
+    {
       "month": "2015-W03",
       "file": "data/news_2015-W03.db.gz",
       "count": 1,
@@ -1798,6 +1816,12 @@
       "file": "data/news_2010-W19.db.gz",
       "count": 11,
       "size_bytes": 1214
+    },
+    {
+      "month": "2009-W04",
+      "file": "data/news_2009-W04.db.gz",
+      "count": 10,
+      "size_bytes": 1353
     },
     {
       "month": "2008-W36",
