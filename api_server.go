@@ -170,6 +170,7 @@ func StartDashboardServer(cfg ServerConfig) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/overview", handleAPIOverview)
 	mux.HandleFunc("/api/timeline", handleAPITimeline)
+	mux.HandleFunc("/api/lifecycle", handleAPILifecycle)
 	mux.HandleFunc("/api/relations", handleAPIRelations)
 	mux.HandleFunc("/api/graph", handleAPIGraph)
 	mux.HandleFunc("/api/youtube", func(w http.ResponseWriter, r *http.Request) {
