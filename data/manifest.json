@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-27T23:36:35Z",
+  "generated_at": "2026-12-29T13:58:04Z",
   "viewer_file": "news_viewer.db.gz",
-  "viewer_bytes": 44645490,
-  "total_news": 1937640,
+  "viewer_bytes": 43811888,
+  "total_news": 2054008,
   "recent_days": 7,
   "chunks": [
     {
@@ -12,51 +12,57 @@
       "size_bytes": 471
     },
     {
+      "month": "2027-W00",
+      "file": "data/news_2027-W00.db.gz",
+      "count": 1,
+      "size_bytes": 502
+    },
+    {
       "month": "2026-W52",
       "file": "data/news_2026-W52.db.gz",
-      "count": 15,
+      "count": 72628,
       "size_bytes": 2486
     },
     {
       "month": "2026-W51",
       "file": "data/news_2026-W51.db.gz",
-      "count": 153929,
+      "count": 155044,
       "size_bytes": 6442516
     },
     {
       "month": "2026-W50",
       "file": "data/news_2026-W50.db.gz",
-      "count": 267242,
+      "count": 267306,
       "size_bytes": 19073618
     },
     {
       "month": "2026-W49",
       "file": "data/news_2026-W49.db.gz",
-      "count": 256031,
+      "count": 256042,
       "size_bytes": 31491412
     },
     {
       "month": "2026-W48",
       "file": "data/news_2026-W48.db.gz",
-      "count": 247113,
+      "count": 247117,
       "size_bytes": 30381267
     },
     {
       "month": "2026-W47",
       "file": "data/news_2026-W47.db.gz",
-      "count": 232704,
+      "count": 232707,
       "size_bytes": 28618524
     },
     {
       "month": "2026-W46",
       "file": "data/news_2026-W46.db.gz",
-      "count": 138915,
+      "count": 138917,
       "size_bytes": 16567893
     },
     {
       "month": "2026-W45",
       "file": "data/news_2026-W45.db.gz",
-      "count": 61855,
+      "count": 61857,
       "size_bytes": 6592816
     },
     {
@@ -80,7 +86,7 @@
     {
       "month": "2026-W41",
       "file": "data/news_2026-W41.db.gz",
-      "count": 73,
+      "count": 74,
       "size_bytes": 11005
     },
     {
@@ -110,7 +116,7 @@
     {
       "month": "2026-W36",
       "file": "data/news_2026-W36.db.gz",
-      "count": 86,
+      "count": 87,
       "size_bytes": 7781
     },
     {
@@ -122,7 +128,7 @@
     {
       "month": "2026-W34",
       "file": "data/news_2026-W34.db.gz",
-      "count": 19,
+      "count": 20,
       "size_bytes": 3663
     },
     {
@@ -146,7 +152,7 @@
     {
       "month": "2026-W30",
       "file": "data/news_2026-W30.db.gz",
-      "count": 72,
+      "count": 73,
       "size_bytes": 6179
     },
     {
@@ -164,7 +170,7 @@
     {
       "month": "2026-W27",
       "file": "data/news_2026-W27.db.gz",
-      "count": 85,
+      "count": 86,
       "size_bytes": 6650
     },
     {
@@ -230,13 +236,13 @@
     {
       "month": "2026-W16",
       "file": "data/news_2026-W16.db.gz",
-      "count": 18,
+      "count": 19,
       "size_bytes": 2584
     },
     {
       "month": "2026-W15",
       "file": "data/news_2026-W15.db.gz",
-      "count": 14,
+      "count": 15,
       "size_bytes": 2954
     },
     {
@@ -248,13 +254,13 @@
     {
       "month": "2026-W13",
       "file": "data/news_2026-W13.db.gz",
-      "count": 18,
+      "count": 19,
       "size_bytes": 1621
     },
     {
       "month": "2026-W12",
       "file": "data/news_2026-W12.db.gz",
-      "count": 17,
+      "count": 18,
       "size_bytes": 2112
     },
     {
@@ -266,13 +272,13 @@
     {
       "month": "2026-W10",
       "file": "data/news_2026-W10.db.gz",
-      "count": 17,
+      "count": 18,
       "size_bytes": 2214
     },
     {
       "month": "2026-W09",
       "file": "data/news_2026-W09.db.gz",
-      "count": 11,
+      "count": 13,
       "size_bytes": 1796
     },
     {
@@ -302,13 +308,13 @@
     {
       "month": "2026-W04",
       "file": "data/news_2026-W04.db.gz",
-      "count": 702,
+      "count": 704,
       "size_bytes": 64216
     },
     {
       "month": "2026-W03",
       "file": "data/news_2026-W03.db.gz",
-      "count": 11,
+      "count": 12,
       "size_bytes": 1758
     },
     {
@@ -320,13 +326,13 @@
     {
       "month": "2026-W01",
       "file": "data/news_2026-W01.db.gz",
-      "count": 44,
+      "count": 45,
       "size_bytes": 3580
     },
     {
       "month": "2026-W00",
       "file": "data/news_2026-W00.db.gz",
-      "count": 37,
+      "count": 38,
       "size_bytes": 3736
     },
     {
@@ -380,7 +386,7 @@
     {
       "month": "2025-W44",
       "file": "data/news_2025-W44.db.gz",
-      "count": 78,
+      "count": 79,
       "size_bytes": 6501
     },
     {
@@ -530,7 +536,7 @@
     {
       "month": "2025-W19",
       "file": "data/news_2025-W19.db.gz",
-      "count": 8,
+      "count": 9,
       "size_bytes": 1583
     },
     {
@@ -650,7 +656,7 @@
     {
       "month": "2024-W52",
       "file": "data/news_2024-W52.db.gz",
-      "count": 2,
+      "count": 3,
       "size_bytes": 833
     },
     {
@@ -668,7 +674,7 @@
     {
       "month": "2024-W49",
       "file": "data/news_2024-W49.db.gz",
-      "count": 35,
+      "count": 85,
       "size_bytes": 4132
     },
     {
@@ -680,7 +686,7 @@
     {
       "month": "2024-W47",
       "file": "data/news_2024-W47.db.gz",
-      "count": 8,
+      "count": 10,
       "size_bytes": 745
     },
     {
@@ -752,7 +758,7 @@
     {
       "month": "2024-W35",
       "file": "data/news_2024-W35.db.gz",
-      "count": 2,
+      "count": 3,
       "size_bytes": 587
     },
     {
@@ -800,7 +806,7 @@
     {
       "month": "2024-W26",
       "file": "data/news_2024-W26.db.gz",
-      "count": 2,
+      "count": 3,
       "size_bytes": 669
     },
     {
@@ -1512,6 +1518,12 @@
       "size_bytes": 512
     },
     {
+      "month": "2021-W07",
+      "file": "data/news_2021-W07.db.gz",
+      "count": 1,
+      "size_bytes": 436
+    },
+    {
       "month": "2021-W06",
       "file": "data/news_2021-W06.db.gz",
       "count": 1,
@@ -1888,6 +1900,12 @@
       "file": "data/news_2014-W01.db.gz",
       "count": 1,
       "size_bytes": 448
+    },
+    {
+      "month": "2013-W52",
+      "file": "data/news_2013-W52.db.gz",
+      "count": 1,
+      "size_bytes": 483
     },
     {
       "month": "2013-W51",
