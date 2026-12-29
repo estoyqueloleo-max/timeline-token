@@ -17,6 +17,15 @@ jobs:
         with:
           lfs: true # Descarga los archivos reales de LFS
 
+      - name: Regenerate semantic_map.html from visualization.go
+        run: |
+          python3 -c '
+          s = open("visualization.go").read()
+          i = s.index("`<!DOCTYPE html>")
+          j = s.rindex("`")
+          open("semantic_map.html", "w").write(s[i+1:j])
+          '
+
       - name: Prepare Public Dir
         run: |
           mkdir -p public
