@@ -469,6 +469,7 @@
     <button class="tab-btn active" data-tab="timeline" onclick="switchTab('timeline')">📅 Timeline Cronológico</button>
     <button class="tab-btn" data-tab="youtube" onclick="switchTab('youtube')">🎬 Radar YouTube & Democracia</button>
     <button class="tab-btn" data-tab="graph" onclick="switchTab('graph')">🕸️ Grafo GLiNER2 & Mapa Semántico</button>
+    <button class="tab-btn" data-tab="lifecycle" onclick="switchTab('lifecycle')">📉 Ciclo de Vida</button>
 </nav>
 
 <main>
@@ -529,6 +530,27 @@
             </aside>
         </div>
     </section>
+
+    <!-- VIEW 4: NEWS LIFECYCLE -->
+    <section id="view-lifecycle" class="view-pane">
+        <div class="filter-toolbar">
+            <input type="text" id="lc-search" placeholder="Buscar ciclo de vida (ej: adamuz, G20, Cuba, Black Friday)..." onkeydown="if(event.key==='Enter') loadLifecycle()">
+            <button onclick="loadLifecycle()">Analizar ciclo</button>
+        </div>
+
+        <div id="lc-top-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
+
+        <div id="lc-result" style="display:none;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                <h3 id="lc-title" style="margin:0;color:var(--teal);"></h3>
+                <span id="lc-source" style="font-size:0.78rem;color:var(--muted);"></span>
+            </div>
+            <div id="lc-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px;"></div>
+            <div id="lc-chart" style="width:100%;overflow-x:auto;margin-bottom:16px;"></div>
+            <div id="lc-displacing"></div>
+        </div>
+        <div id="lc-empty" style="color:var(--muted);font-size:0.9rem;">Selecciona uno de los temas destacados o busca cualquier noticia (ej. <b>adamuz</b>) para ver cómo nace, estalla y muere.</div>
+    </section>
 </main>
 
 <script>
@@ -547,6 +569,162 @@
         sqlDB: null,
         wasmBannerText: ''
     };
+
+    async function loadLifecycleList() {
+        const container = document.getElementById('lc-top-chips');
+        if (!container || container.dataset.loaded === '1') return;
+        try {
+            let items = [];
+            if (state.staticMode && state.sqlDB) {
+                items = sqlAll(
+                    "SELECT concept, MIN(event_date) AS birth_date, MAX(event_date) AS last_seen, COUNT(*) AS active_days, MAX(news_count) AS peak_news, ROUND(MAX(burst_score), 2) AS max_burst, SUM(news_count) AS total_news FROM daily_concepts WHERE news_count >= 3 GROUP BY concept HAVING active_days >= 2 AND active_days <= 45 ORDER BY (MAX(burst_score) * MAX(news_count)) DESC LIMIT 15"
+                );
+            } else {
+                const res = await fetch('/api/lifecycle?limit=15');
+                const data = await res.json();
+                items = data.lifecycles || [];
+            }
+            container.innerHTML = items.map(it =>
+                '<button class="pill-toggle" onclick="document.getElementById(\'lc-search\').value=\'' + esc(it.concept).replace(/'/g, "\\'") + '\';loadLifecycle()">' +
+                esc(it.concept) + ' <span style="opacity:0.65;font-size:0.75em;">(' + it.active_days + 'd · ' + it.peak_news + ')</span></button>'
+            ).join('');
+            container.dataset.loaded = '1';
+        } catch (e) {
+            container.innerHTML = '<span style="color:var(--muted);font-size:0.85rem;">No se pudo cargar /api/lifecycle</span>';
+        }
+    }
+
+    function computeLifecycleStatic(term) {
+        let source = 'daily_concepts';
+        let series = sqlAll(
+            'SELECT event_date AS date, news_count, portal_count, ROUND(burst_score, 2) AS burst_score FROM daily_concepts WHERE LOWER(concept) = LOWER(?) ORDER BY event_date ASC',
+            [term]
+        );
+        if (series.length === 0) {
+            source = 'news_title';
+            series = sqlAll(
+                "SELECT substr(COALESCE(published_date, created_at), 1, 10) AS date, COUNT(*) AS news_count FROM news WHERE LOWER(title) LIKE ? GROUP BY date HAVING length(date) = 10 ORDER BY date ASC",
+                ['%' + term.toLowerCase() + '%']
+            );
+        }
+        const resp = { concept: term, source, series, resurgences: [], displacing_concepts: [] };
+        if (series.length === 0) return resp;
+
+        resp.birth_date = series[0].date;
+        resp.last_seen = series[series.length - 1].date;
+        resp.active_days = series.length;
+        let peakIdx = 0;
+        let total = 0;
+        series.forEach((p, i) => {
+            total += Number(p.news_count) || 0;
+            if ((Number(p.news_count) || 0) > (Number(series[peakIdx].news_count) || 0)) peakIdx = i;
+        });
+        resp.total_news = total;
+        resp.peak_date = series[peakIdx].date;
+        resp.peak_count = Number(series[peakIdx].news_count) || 0;
+        const t0 = new Date(resp.birth_date + 'T00:00:00Z');
+        const t1 = new Date(resp.last_seen + 'T00:00:00Z');
+        resp.duration_days = Math.round((t1 - t0) / 86400000) + 1;
+
+        const decayThr = resp.peak_count * 0.20;
+        for (let i = peakIdx + 1; i < series.length; i++) {
+            if (Number(series[i].news_count) <= decayThr) { resp.decay_date = series[i].date; break; }
+        }
+        const resThr = Math.max(5, resp.peak_count * 0.35);
+        for (let i = peakIdx + 2; i < series.length - 1; i++) {
+            const prev = Number(series[i - 1].news_count), cur = Number(series[i].news_count), next = Number(series[i + 1].news_count);
+            if (cur >= prev && cur >= next && cur >= resThr) resp.resurgences.push(series[i]);
+        }
+        const peakT = new Date(resp.peak_date + 'T00:00:00Z');
+        const ws = new Date(peakT.getTime() + 1 * 86400000).toISOString().slice(0, 10);
+        const we = new Date(peakT.getTime() + 5 * 86400000).toISOString().slice(0, 10);
+        resp.displacing_concepts = sqlAll(
+            'SELECT event_date AS date, concept, news_count, ROUND(burst_score, 2) AS burst_score FROM daily_concepts WHERE event_date BETWEEN ? AND ? AND LOWER(concept) != LOWER(?) AND burst_score >= 3.0 ORDER BY burst_score DESC, news_count DESC LIMIT 10',
+            [ws, we, term]
+        );
+        if (series.length > 1 && Number(series[series.length - 1].news_count) <= decayThr) {
+            resp.death_date = resp.last_seen;
+        }
+        return resp;
+    }
+
+    async function loadLifecycle() {
+        const q = (document.getElementById('lc-search').value || '').trim();
+        if (!q) return;
+        const resultEl = document.getElementById('lc-result');
+        const emptyEl = document.getElementById('lc-empty');
+        try {
+            let d;
+            if (state.staticMode && state.sqlDB) {
+                d = computeLifecycleStatic(q);
+            } else {
+                const res = await fetch('/api/lifecycle?q=' + encodeURIComponent(q));
+                d = await res.json();
+            }
+            if (!d.series || d.series.length === 0) {
+                resultEl.style.display = 'none';
+                emptyEl.style.display = 'block';
+                emptyEl.innerHTML = 'No se encontraron datos para <b>' + esc(q) + '</b>.';
+                return;
+            }
+            emptyEl.style.display = 'none';
+            resultEl.style.display = 'block';
+            document.getElementById('lc-title').textContent = d.concept;
+            document.getElementById('lc-source').textContent = 'Fuente: ' + d.source;
+
+            const metrics = [
+                ['Nacimiento', d.birth_date],
+                ['Pico', d.peak_date + ' (' + d.peak_count + ')'],
+                ['Decaimiento', d.decay_date || '—'],
+                ['Último día', d.last_seen],
+                ['Días activos', d.active_days + ' / ' + d.duration_days],
+                ['Total noticias', d.total_news]
+            ];
+            document.getElementById('lc-metrics').innerHTML = metrics.map(m =>
+                '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;">' +
+                '<div style="font-size:0.72rem;color:var(--muted);">' + m[0] + '</div>' +
+                '<div style="font-size:0.95rem;font-weight:600;">' + esc(String(m[1])) + '</div></div>'
+            ).join('');
+
+            const w = Math.max(600, d.series.length * 28);
+            const h = 190;
+            const padB = 34;
+            const maxVal = Math.max(...d.series.map(p => p.news_count), 1);
+            const resurgenceDates = new Set((d.resurgences || []).map(r => r.date));
+            const barW = Math.max(10, Math.floor((w - 20) / d.series.length) - 4);
+            let bars = '';
+            d.series.forEach((p, i) => {
+                const bh = Math.max(2, Math.round((p.news_count / maxVal) * (h - padB - 20)));
+                const x = 10 + i * ((w - 20) / d.series.length);
+                const y = h - padB - bh;
+                const fill = p.date === d.peak_date ? '#ff6b6b' : (resurgenceDates.has(p.date) ? '#f5b041' : '#38bdf8');
+                bars += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + barW + '" height="' + bh + '" rx="3" fill="' + fill + '"><title>' + p.date + ': ' + p.news_count + ' noticias</title></rect>';
+                if (i === 0 || i === d.series.length - 1 || p.date === d.peak_date || i % Math.max(1, Math.floor(d.series.length / 8)) === 0) {
+                    bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (h - 14) + '" fill="#94a3b8" font-size="10" text-anchor="middle">' + p.date.slice(5) + '</text>';
+                }
+            });
+            document.getElementById('lc-chart').innerHTML =
+                '<svg width="' + w + '" height="' + h + '" style="display:block;">' + bars + '</svg>' +
+                '<div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">' +
+                '<span style="color:#ff6b6b;">■</span> Pico principal &nbsp; ' +
+                '<span style="color:#f5b041;">■</span> Rebrote &nbsp; ' +
+                '<span style="color:#38bdf8;">■</span> Volumen diario</div>';
+
+            const disp = d.displacing_concepts || [];
+            if (disp.length > 0) {
+                document.getElementById('lc-displacing').innerHTML =
+                    '<h4 style="margin:0 0 8px 0;font-size:0.9rem;color:#e2e8f0;">Conceptos que estallaron mientras caía (ventana +1 a +5 días tras el pico)</h4>' +
+                    '<table class="relations-table"><thead><tr><th>Fecha</th><th>Concepto</th><th>Noticias</th><th>Burst</th></tr></thead><tbody>' +
+                    disp.map(c => '<tr><td>' + esc(c.date) + '</td><td><b>' + esc(c.concept) + '</b></td><td>' + c.news_count + '</td><td>' + c.burst_score + '</td></tr>').join('') +
+                    '</tbody></table>';
+            } else {
+                document.getElementById('lc-displacing').innerHTML = '<div style="font-size:0.85rem;color:var(--muted);">No se detectaron picos fuertes en la ventana posterior al pico.</div>';
+            }
+        } catch (e) {
+            emptyEl.style.display = 'block';
+            emptyEl.textContent = 'Error consultando /api/lifecycle: ' + e.message;
+        }
+    }
 
     function esc(s) {
         if (!s) return '';
@@ -567,6 +745,7 @@
         });
         if (tab === 'youtube') loadYouTube(false);
         if (tab === 'graph') loadGraph();
+        if (tab === 'lifecycle') loadLifecycleList();
     }
 
     async function decompressGzipIfNeeded(arrayBuffer, label) {
